@@ -1,9 +1,12 @@
+FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+
 FROM node:26-alpine AS deps
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
 
-RUN npm install -g corepack && corepack enable
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 WORKDIR /app
 
