@@ -4,7 +4,7 @@ import path from 'node:path'
 import { mkdirPrivate, writePrivateFile } from '../private-fs'
 
 /** Writes all browser cookies to a JSON file when registered on a page (once per page, at registration time). */
-export class ExportCookieAddon implements BaseAddon {
+export class ExportCookieAddon extends BaseAddon {
   readonly name = 'ExportCookie'
   readonly description = 'Exports cookies to file.'
 
@@ -15,6 +15,7 @@ export class ExportCookieAddon implements BaseAddon {
    * @throws Error when cookieFilePath is empty or undefined
    */
   constructor(cookieFilePath: string | undefined) {
+    super()
     if (!cookieFilePath) {
       throw new Error('cookieFilePath is required for ExportCookieAddon')
     }

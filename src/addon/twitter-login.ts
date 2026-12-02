@@ -27,7 +27,7 @@ export class TwitterLoginOperationError extends Error {
  * and, on the login page, fills in username, email address, password and OTP code as the flow asks for them.
  * The selectors depend on Twitter's current markup.
  */
-export class TwitterLoginAddon implements BaseAddon {
+export class TwitterLoginAddon extends BaseAddon {
   readonly name = 'TwitterLogin'
   readonly description = 'Automatically login to Twitter.'
 
@@ -38,6 +38,7 @@ export class TwitterLoginAddon implements BaseAddon {
   >()
   private options: TwitterLoginAddonOptions
   constructor(options: TwitterLoginAddonOptions) {
+    super()
     this.options = options
   }
 
