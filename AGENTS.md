@@ -18,9 +18,10 @@ A TypeScript / Node.js app that drives a visible Chromium through `puppeteer-cor
 ```bash
 pnpm install   # install dependencies (only pnpm is allowed by preinstall)
 pnpm dev       # tsx watch src/main.ts
-pnpm start     # tsx src/main.ts
+pnpm build     # tsc -p tsconfig.build.json (emits dist/, excludes *.test.ts)
+pnpm start     # node dist/main.js (run pnpm build first)
 pnpm test      # node:test via tsx (response directories and addon selection)
-pnpm lint      # prettier --check + eslint + tsc
+pnpm lint      # prettier --check + eslint + tsc --noEmit
 pnpm fix       # prettier --write + eslint --fix
 ```
 
@@ -33,7 +34,8 @@ Run `pnpm lint` and `pnpm test` before committing. Node.js is pinned in `.node-v
 - `src/console-logging.ts`: `ConsoleLogging`, JSONL console logs
 - `src/addon/`: `BaseAddon` (`index.ts`), `TwitterLoginAddon`, `ExportCookieAddon`
 - `src/addon/active-addons.ts`: constructs only enabled addons; cookie export requires an output path only when enabled
-- `Dockerfile`, `entrypoint.sh`, `supervisord.conf`, `compose.yaml`: container setup (base image `zenika/alpine-chrome:with-puppeteer-xvfb`; supervisord runs `xvfb`, `x11vnc`, `novnc` on 8080 and `app`)
+- `Dockerfile`, `entrypoint.sh`, `supervisord.conf`, `compose.yaml`: container setup. The Dockerfile has `base`/`builder`/`prod-deps` stages on `node:26-alpine` and a `runner` stage on `zenika/alpine-chrome:with-puppeteer-xvfb`. The runner contains only production `node_modules`, `package.json` (needed for the `imports` map) and `dist/`, plus the Node binary copied from `node:26-alpine` to `/usr/local/bin/node` (the base image's own Node 20 cannot load the ESM-only dependencies). supervisord runs `xvfb`, `x11vnc`, `novnc` on 8080 and `app` (`/usr/local/bin/node /app/dist/main.js`)
+- `tsconfig.json`, `tsconfig.build.json`: the former is for development, lint and tests; the latter is the production build (excludes `*.test.ts`, no declarations or source maps). The `#/*` alias maps to `./src/*` in tsconfig `paths` and to `./dist/*.js` in package.json `imports` (configuration only, no runtime alias resolver; no source file uses it yet)
 
 ## Conventions
 
@@ -42,6 +44,7 @@ Run `pnpm lint` and `pnpm test` before committing. Node.js is pinned in `.node-v
 - Event listeners that Puppeteer expects to return `void` start async work in an IIFE with try/catch; never leave a rejection unhandled.
 - Always pass a timeout to `waitForSelector` and similar waits.
 - Normalize caught errors with `error instanceof Error ? error : new Error(String(error))` before logging.
+- The Dockerfile pnpm image tag must equal the `packageManager` version in `package.json` (enforced by `src/dockerfile-pnpm.test.ts`), and `tsx` is a devDependency, so anything the compiled code imports must be in `dependencies`.
 - Do not enable `skipLibCheck` in `tsconfig.json`, and avoid `any`.
 - Write JSDoc for functions and interfaces.
 - Add a `*.test.ts` next to code with testable logic (`node:test`).

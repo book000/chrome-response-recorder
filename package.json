@@ -7,9 +7,8 @@
     "url": "https://github.com/book000/chrome-response-recorder/issues"
   },
   "dependencies": {
-    "puppeteer-core": "26.0.0",
-    "tsx": "4.23.15",
-    "otplib": "13.6.0"
+    "otplib": "13.6.0",
+    "puppeteer-core": "26.0.0"
   },
   "devDependencies": {
     "@book000/eslint-config": "1.18.14",
@@ -17,9 +16,13 @@
     "eslint": "10.16.0",
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.2",
+    "tsx": "4.23.15",
     "typescript": "6.0.3"
   },
   "homepage": "https://github.com/book000/chrome-response-recorder",
+  "imports": {
+    "#/*": "./dist/*.js"
+  },
   "license": "MIT",
   "main": "dist/main.js",
   "packageManager": "pnpm@12.28.0+sha512.1dbe73bc3b975a92803cb58b5e65e761ac22e60990e6bc5b5d89b73df616eec74aaee5f83290ddd628fec2988fe869fbfb88117f68a2c86c5d125bdab7321369",
@@ -29,6 +32,7 @@
     "type": "git"
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "dev": "tsx watch ./src/main.ts",
     "fix": "run-s fix:prettier fix:eslint",
     "fix:eslint": "eslint . -c eslint.config.mjs --fix",
@@ -36,9 +40,9 @@
     "lint": "run-p lint:prettier lint:eslint lint:tsc",
     "lint:eslint": "eslint . -c eslint.config.mjs",
     "lint:prettier": "prettier --check src",
-    "lint:tsc": "tsc",
+    "lint:tsc": "tsc --noEmit --incremental false",
     "preinstall": "npx only-allow pnpm",
-    "start": "tsx ./src/main.ts",
-    "test": "tsx --test src/response-directory.test.ts src/addon/active-addons.test.ts src/addon/twitter-login.test.ts src/target-url-regexes.test.ts src/redact-url.test.ts src/private-fs.test.ts src/main.test.ts src/console-logging.test.ts"
+    "start": "node dist/main.js",
+    "test": "tsx --test src/response-directory.test.ts src/addon/active-addons.test.ts src/addon/twitter-login.test.ts src/target-url-regexes.test.ts src/redact-url.test.ts src/private-fs.test.ts src/main.test.ts src/console-logging.test.ts src/dockerfile-pnpm.test.ts"
   }
 }
