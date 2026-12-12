@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "otplib": "13.6.0",
-    "puppeteer-core": "26.0.0"
+    "puppeteer-core": "26.1.0"
   },
   "devDependencies": {
     "@book000/eslint-config": "1.18.14",
