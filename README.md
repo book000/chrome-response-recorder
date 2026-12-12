@@ -34,6 +34,8 @@ Authenticate to the remote host over SSH, then open <http://localhost:8080> on y
 
 The `Docker` workflow builds the image with `book000/templates` and targets `ghcr.io/book000/chrome-response-recorder`.
 
+The image compiles the TypeScript sources in a builder stage and runs the compiled JavaScript (`/app/dist/main.js`) with Node.js 26 copied from `node:26-alpine`. It contains production dependencies only, not the TypeScript sources, `tsx` or other development dependencies.
+
 ## Configuration
 
 All settings are environment variables. The container sets `TZ=Asia/Tokyo`, `CHROMIUM_PATH`, `VNC_SCREEN_SIZE` and `DISPLAY=:1` itself.
@@ -107,9 +109,11 @@ Requires the Node.js version in `.node-version` and pnpm (other package managers
 ```bash
 pnpm install
 pnpm test     # node:test via tsx
-pnpm lint     # prettier --check, eslint and tsc
+pnpm lint     # prettier --check, eslint and tsc --noEmit
 pnpm fix      # prettier --write and eslint --fix
 pnpm dev      # run src/main.ts with tsx watch
+pnpm build    # compile src/ to dist/ with tsc
+pnpm start    # run dist/main.js (run pnpm build first)
 ```
 
 Running `pnpm start` outside the container needs a Chromium at `CHROMIUM_PATH`, a display, and writable `/responses` and `/userdata` directories.

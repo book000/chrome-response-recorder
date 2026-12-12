@@ -1,6 +1,6 @@
-FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+FROM ghcr.io/pnpm/pnpm:12.28.0-alpine AS pnpm
 
-FROM node:26-alpine AS deps
+FROM node:26-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
@@ -16,10 +16,19 @@ COPY package.json ./
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
 
-COPY tsconfig.json ./
-COPY src src
+FROM base AS builder
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline
+
+COPY tsconfig.json tsconfig.build.json ./
+COPY src src
+
+RUN pnpm run build
+
+FROM base AS prod-deps
+
+# pnpm fetch leaves every package, devDependencies included, in node_modules/.pnpm, so it is removed first.
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store rm -rf node_modules && pnpm install --frozen-lockfile --offline --prod
 
 FROM zenika/alpine-chrome:with-puppeteer-xvfb AS runner
 
@@ -41,10 +50,10 @@ RUN git clone https://github.com/novnc/noVNC.git /opt/noVNC && \
 
 WORKDIR /app
 
-COPY --from=deps /app/package.json ./
-COPY --from=deps /app/tsconfig.json ./
-COPY --from=deps /app/src ./src
-COPY --from=deps /app/node_modules ./node_modules
+COPY --from=base /usr/local/bin/node /usr/local/bin/node
+COPY --from=prod-deps /app/package.json ./
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
 
 COPY entrypoint.sh /
 RUN chmod +x /entrypoint.sh
