@@ -11,7 +11,7 @@
     "puppeteer-core": "26.3.0"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.18.21",
+    "@book000/eslint-config": "1.18.23",
     "@types/node": "26.6.12",
     "eslint": "10.17.0",
     "npm-run-all2": "9.1.0",
